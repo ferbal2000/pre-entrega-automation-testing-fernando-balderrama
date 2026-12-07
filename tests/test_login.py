@@ -1,41 +1,38 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
 from utils.pausas import pausar
-from utils.autenticacion import iniciar_sesion
-from utils.navegacion import esperar_inventario
+from pages.pagina_login import PaginaLogin
+from pages.pagina_inventario import PaginaInventario
 
 from config import (
-    TIEMPO_ESPERA,
     USUARIO_VALIDO,
     CONTRASENA_VALIDA,
     TIEMPO_PAUSA_FINAL
 )
 
 def test_login_exitoso(driver):
-    # Iniciar sesión con credenciales válidas
-    iniciar_sesion(driver, USUARIO_VALIDO, CONTRASENA_VALIDA)
+    # Crear el objeto que representa la página de login
+    pagina_login = PaginaLogin(driver)
 
-    # Configurar el tiempo máximo de espera explícita
-    espera = WebDriverWait(driver, TIEMPO_ESPERA)
+    # Abrir la página e iniciar sesión
+    pagina_login.abrir()
+    pagina_login.iniciar_sesion(USUARIO_VALIDO, CONTRASENA_VALIDA)
 
-    titulo = esperar_inventario(driver)
+    # Crear el objeto página de inventario
+    pagina_inventario = PaginaInventario(driver)
+
+    # Esperar que el inventario esté disponible
+    pagina_inventario.esperar_carga()
 
     # Validar que se haya redirigido al inventario.
     assert "/inventory.html" in driver.current_url, (
         "El login falló: no se redirigió al inventario"
     )
 
-    assert titulo.text == "Products", (
+    assert pagina_inventario.obtener_titulo() == "Products", (
         "El título de la página no es Products"
     )
 
-    # Esperar y validar el logo Swag Labs
-    logo = espera.until(
-        EC.visibility_of_element_located((By.CLASS_NAME, "app_logo"))
-    )
-    assert logo.text == "Swag Labs", (
+    # Validar el logo Swag Labs
+    assert pagina_inventario.obtener_logo() == "Swag Labs", (
         "El texto del logo no es Swag Labs"
     )
 

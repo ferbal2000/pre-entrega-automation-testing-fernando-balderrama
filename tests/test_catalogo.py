@@ -1,59 +1,41 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
-from utils.pausas import pausar
-from utils.navegacion import esperar_inventario
-from utils.autenticacion import iniciar_sesion
 
 from config import (
-    TIEMPO_ESPERA,
     USUARIO_VALIDO,
     CONTRASENA_VALIDA,
     TIEMPO_PAUSA_FINAL
 )
 
+from pages.pagina_login import PaginaLogin
+from pages.pagina_inventario import PaginaInventario
+from utils.pausas import pausar
+
+
 def test_verificar_catalogo(driver):
-    # Iniciar sesión con credenciales válidas
-    iniciar_sesion(driver, USUARIO_VALIDO, CONTRASENA_VALIDA)
+    # Iniciar sesión
+    pagina_login = PaginaLogin(driver)
+    pagina_login.abrir()
+    pagina_login.iniciar_sesion(USUARIO_VALIDO, CONTRASENA_VALIDA)
 
-    # Configurar el tiempo máximo de espera explícita
-    espera = WebDriverWait(driver, TIEMPO_ESPERA)
+    # Esperar que se cargue el inventario
+    pagina_inventario = PaginaInventario(driver)
+    pagina_inventario.esperar_carga()
 
-    titulo = esperar_inventario(driver)
-
-    # Validar que se haya redirigido al inventario.
-    assert "/inventory.html" in driver.current_url, (
-        "El login falló: no se redirigió al inventario"
+    # Validar el título
+    assert pagina_inventario.obtener_titulo() == "Products", (
+        "El título del catálogo no es Products"
     )
 
-    assert titulo.text == "Products", (
-        "El título de la página no es Products"
-    )
-
-    # Obtener los productos visibles del catálogo
-    productos = espera.until(
-        EC.visibility_of_any_elements_located(
-            (By.CLASS_NAME, "inventory_item")
-        )
-    )
+    # Validar que existan productos visibles
+    productos = pagina_inventario.obtener_productos()
 
     assert len(productos) > 0, (
         "No se encontraron productos visibles en el catálogo"
     )
 
-    # Obtener el nombre y precio del primer producto
-    primer_producto = productos[0]
+    # Obtener y validar nombre y precio del primer producto
+    nombre = pagina_inventario.obtener_nombre_primer_producto()
+    precio = pagina_inventario.obtener_precio_primer_producto()
 
-    nombre = primer_producto.find_element(
-        By.CLASS_NAME, "inventory_item_name"
-    ).text
-
-    precio = primer_producto.find_element(
-        By.CLASS_NAME, "inventory_item_price"
-    ).text
-
-    # Validar que el nombre y precio tengan contenido
     assert nombre, "El primer producto no tiene nombre"
     assert precio, "El primer producto no tiene precio"
 
@@ -61,13 +43,14 @@ def test_verificar_catalogo(driver):
     print(f"Primer producto: {nombre}")
     print(f"Precio: {precio}")
 
-    # Validar que el menú esté visible
-    menu = driver.find_element(By.ID, "react-burger-menu-btn")
-    assert menu.is_displayed(), "El menú no está visible"
+    # Validar elementos de navegación
+    assert pagina_inventario.menu_esta_visible(), (
+        "El menú no está visible"
+    )
 
-    # Validar que el filtro esté visible
-    filtro = driver.find_element(By.CLASS_NAME, "product_sort_container")
-    assert filtro.is_displayed(), "El filtro no está visible"
+    assert pagina_inventario.filtro_esta_visible(), (
+        "El filtro no está visible"
+    )
 
     # Para observar las acciones en el browser.
     # Si se ejecuta en modo headless, cambiar a False MODO_VISUAL en config.py
