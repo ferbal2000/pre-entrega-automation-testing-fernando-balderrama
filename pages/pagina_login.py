@@ -4,8 +4,6 @@ from selenium.webdriver.support import expected_conditions as EC
 
 from config import TIEMPO_ESPERA
 from config import URL_BASE
-from conftest import driver
-
 
 class PaginaLogin:
 

@@ -14,13 +14,16 @@ Proyecto de automatización de pruebas funcionales sobre [SauceDemo](https://www
 
 ```text
 pre-entrega-qa/
+├── pages/
+│   ├── __init__.py
+│   ├── pagina_login.py
+│   ├── pagina_inventario.py
+│   └── pagina_carrito.py
 ├── tests/
 │   ├── test_login.py
 │   ├── test_catalogo.py
 │   └── test_carrito.py
 ├── utils/
-│   ├── autenticacion.py
-│   ├── navegacion.py
 │   └── pausas.py
 ├── reports/
 │   └── reporte.html
@@ -34,7 +37,8 @@ pre-entrega-qa/
 
 ### Descripción de los componentes
 
-- `tests/`: contiene los casos de prueba automatizados.
+- `pages/`: contiene los Page Objects que representan las páginas de login, inventario y carrito.
+- `tests/`: contiene los casos de prueba automatizados que utilizan los Page Objects para interactuar con la aplicación.
 - `utils/`: contiene funciones auxiliares reutilizables.
 - `reports/`: almacena los resultados de las ejecuciones en formato HTML.
 - `config.py`: contiene las credenciales de prueba, URL, tiempos de espera y pausas visuales.
